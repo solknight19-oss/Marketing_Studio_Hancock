@@ -4170,7 +4170,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'dave_voice':DAVE_VOICE_HEALTH,
                 'dave_stt':DAVE_STT_HEALTH,
                 'ai':AI_HEALTH,
-                'auth':{'team_temporary_password_version':TEAM_TEMP_PASSWORD_VERSION},
+                # The temp-password version string stays internal — /healthz is public and
+                # the version value hints at the password pattern (removed 2026-08-10).
+                'auth':{'team_temporary_password_rotation':'managed'},
             })
             return
         if path=='/': self.redirect('/studio' if self.current_user() else '/login'); return
