@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LC360 Calibration Center</title>
+<meta name="claude:search" content="Step-by-step calibration module for technicians completing an LC360 inspection walk-through. Each step shows one form section with its questions in order, sample answers, the home photos that support each answer, a guide and a practice mode with answer checking. Navy sidebar of numbered steps with a form panel and a guide panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: fixed navy step rail | form section with answers | guide and photos */
+  --rail:#0c2d4f; --rail-2:#143e69; --rail-ink:#e8f0f8; --bg:#e9eef4; --panel:#ffffff; --ink:#14263a; --muted:#566779;
+  --line:#d3dbe4; --accent:#0d7c8c; --accent-ink:#ffffff; --mark:#e08a1e; --good:#1f7a4a; --bad:#b3372b; --soft:#f3f6f9;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--rail:#071c33;--rail-2:#0f3155;--rail-ink:#dfe9f3;--bg:#0f1822;--panel:#17232f;--ink:#e6edf4;--muted:#9fb0c1;--line:#2b3b4b;--accent:#35a9b8;--accent-ink:#06222a;--mark:#f0a23c;--good:#5fc58e;--bad:#f08a7d;--soft:#1e2c3a}}
+:root[data-theme="dark"]{color-scheme:dark;--rail:#071c33;--rail-2:#0f3155;--rail-ink:#dfe9f3;--bg:#0f1822;--panel:#17232f;--ink:#e6edf4;--muted:#9fb0c1;--line:#2b3b4b;--accent:#35a9b8;--accent-ink:#06222a;--mark:#f0a23c;--good:#5fc58e;--bad:#f08a7d;--soft:#1e2c3a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:264px minmax(0,1.25fr) minmax(0,1fr);height:100%}
+.rail{background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;min-height:0}
+.rail header{padding:20px 18px 12px}
+.rail h1{font-size:30px;font-weight:800;letter-spacing:.01em}
+.rail .sub{font-size:13px;opacity:.8}
+.prog{display:flex;justify-content:space-between;font-size:12px;margin-top:14px;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--rail-2);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mark);width:0}
+.steps{list-style:none;margin:0;padding:6px 12px 16px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.steps .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:10px 4px 0}
+.steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--rail-2);background:var(--rail-2);color:var(--rail-ink);border-radius:6px;padding:8px 10px;font-weight:600;font-size:13.5px}
+.steps button .n{flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:11px;font-variant-numeric:tabular-nums}
+.steps button.done .n{background:var(--good);color:#fff}
+.steps button[aria-current="true"]{background:#fff;color:#0c2d4f;border-color:#fff}
+.steps button[aria-current="true"] .n{background:#0c2d4f;color:#fff}
+.pick{display:none}
+.col{min-height:0;overflow:auto;padding:22px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.form .bar2{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;background:var(--rail);color:var(--rail-ink);padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:13.5px}
+.form .bar2 span:last-child{font-weight:500;opacity:.85;font-size:12.5px}
+.shot{margin:0 0 16px;overflow:hidden}.shot .wrap{position:relative;line-height:0;cursor:zoom-in}.shot img{width:100%;height:auto;display:block}.pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--mark);background:rgba(224,138,30,.28);box-shadow:0 0 0 6px rgba(224,138,30,.18);pointer-events:none}.shot figcaption{padding:8px 14px;font-size:12.5px;color:var(--muted);line-height:1.4}
+.q{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:6px 16px;padding:12px 14px;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .lab{font-weight:600;text-align:right}
+.q.ok{box-shadow:inset 4px 0 0 var(--good)} .q.no{box-shadow:inset 4px 0 0 var(--bad)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:5px;padding:3px 9px;font-size:13.5px;background:var(--soft)}
+.opt input{margin:0;accent-color:var(--accent)}
+.opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));font-weight:600}
+.opt.miss{border-color:var(--good);border-style:dashed}
+.txt{width:100%;max-width:420px;border:1px solid var(--line);border-radius:5px;padding:5px 9px;background:var(--soft);color:var(--ink);font:inherit}
+.meta{grid-column:2;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.tag{font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;border:1px solid currentColor}
+.tag.photo{color:var(--good)} .tag.interview{color:var(--accent)} .tag.sample{color:var(--mark)}
+.meta button{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline;font-size:12.5px}
+.info{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:8px 16px;padding:14px}
+.info dt{font-weight:600;text-align:right} .info dd{margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:8px 14px;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+.guide h2{font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.08;margin:6px 0 10px}
+.guide .intro{color:var(--muted);max-width:60ch;margin:0 0 14px}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:14px}
+.tabs button{border:0;background:var(--panel);color:var(--ink);padding:8px 20px;font-weight:700}
+.tabs button[aria-selected="true"]{background:var(--rail);color:var(--rail-ink)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.box{padding:14px 16px}
+.box h3{font-size:16px;margin-bottom:6px}
+.box ol,.box ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.box.prac{border-left:5px solid var(--mark)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.thumbs button{border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;background:var(--soft);position:relative;aspect-ratio:4/3}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs span{position:absolute;left:0;bottom:0;background:rgba(8,24,40,.78);color:#fff;font-size:11px;padding:1px 6px;border-radius:0 5px 0 0;font-variant-numeric:tabular-nums}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.lb{position:fixed;inset:0;background:rgba(5,14,24,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;z-index:9}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:calc(100% - 70px);border-radius:6px}
+.lb .row{display:flex;gap:8px;align-items:center;color:#fff;font-weight:600}
+@media (max-width:1080px){
+  html,body{height:auto}
+  .app{display:block;height:auto}
+  .rail .steps{display:none}
+  .pick{display:block;margin:0 18px 16px;width:calc(100% - 36px);padding:9px;border-radius:6px;border:0;font:inherit;font-weight:600}
+  .col{overflow:visible;padding:16px}
+  .q,.info{grid-template-columns:1fr} .q .lab,.info dt{text-align:left} .meta{grid-column:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Calibration steps">
+    <header>
+      <h1>LC360</h1>
+      <div class="sub">Calibration Module</div>
+      <div class="prog"><span id="progStep">Step 1 of 23</span><span id="progPct">0%</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </header>
+    <select class="pick" id="stepPick" aria-label="Choose a step"></select>
+    <ol class="steps" id="steps"></ol>
+  </nav>
+  <main class="col" id="formCol"><figure class="card form shot" id="shot"></figure><div class="card form" id="form"></div></main>
+  <aside class="col guide" id="guide"></aside>
+</div>
+<div class="lb" id="lb" role="dialog" aria-label="Photo viewer">
+  <img id="lbImg" alt="">
+  <div class="row"><button class="btn" id="lbPrev">Previous</button><span id="lbCap"></span><button class="btn" id="lbNext">Next</button><button class="btn pri" id="lbClose">Close</button></div>
+</div>
+<script>
+const HAVE=new Set();[[3701,3701],[3703,3715],[3718,3764],[3766,3772],[3774,3778],[3781,3784]].forEach(([a,b])=>{for(let i=a;i<=b;i++)HAVE.add(i)});
+const R=(a,b)=>{const o=[];for(let i=a;i<=b;i++)if(HAVE.has(i))o.push(i);return o};
+const YN=['Yes','No'],YNU=['Yes','No','Unknown'],YNA=['Yes','No','N/A'],AGE=['Original','Fully Updated','Partially Updated','Unknown'];
+const LOC=['Garage','Unfinished Basement','Finished Basement','1st Floor Living Area','2nd Floor Living Area','Attic','Outdoors','Other'];
+const ELEV=R(3701,3710),ROOF=R(3719,3738);
+// q: question, t: r(adio) c(heckbox) x(text), o: options, a: answer, p: photos, b: basis (photo|interview|sample), n: note, f: follow-ups
+const S=[
+{form:'Start',sec:'Open the inspection',h:'Open your assigned inspection',intro:'Every LC360 walk-through starts from the Inspections grid. Open the inspection assigned to you before you touch a form.',
+ todo:['Sign in to the LC360 vendor site and open Inspections.','Find your inspection by Inspection # or Policy Number. Use Keyword Search if the grid is long.','Click the Inspection # to open it.','Confirm the status reads In Progress before you start entering answers.'],
+ qc:['Check the Policy Number against your assignment before opening.','The grid also shows Square Footage, COC, Dwelling Occupancy and Year Of Construction. These are order data, not findings.'],
+ practice:'Name the two grid columns you would use to confirm you opened the right inspection.',pa:'Inspection # and Policy Number.',
+ info:[['Where','Inspections tab, top menu'],['Open with','Click the Inspection #'],['Search','Advanced Search or Keyword Search'],['Expected status','In Progress']]},
+{form:'General Information',sec:'General Information',h:'Review the order before the walk-through',intro:'General Information is read-only for the technician. It tells you what was ordered, where, and what the carrier already believes about the home.',
+ todo:['Read Inspection Info: Inspection Type Category, Inspection Type and Status.','Confirm the address under Contact Info and note the policy holder contact.','Read Inspection Documentation: the Description and the Company Guidelines for this order.','Check Inspection Dates for the Inspection Due date.','Open Extra Info and read the order data: year of construction, construction type, roof covering and shape, and the credits on file.'],
+ qc:['Order data is what the carrier has on file. Your form answers record what you find on site, even when they differ.','The Forms list on the left runs in the order you complete it: Exterior, Interior, Wildfire Supplement, Loss Prevention / Liability Concerns.'],
+ practice:'The order data says the home was built in 1997 with a gable asphalt shingle roof. The photos show a newer home with a hip and gable roof. What do you enter in the forms?',pa:'What you observe on site. The forms record findings, and the difference from the order data is exactly what the underwriter needs to see.',
+ info:[['Inspection Info','Type, status, underwriter, due dates'],['Contact Info','Address to be inspected and contacts'],['Inspection Documentation','Description and Company Guidelines'],['Extra Info','Order data used for comparison'],['Forms list','General Information, Attach Files, Exterior, Interior, Wildfire Supplement, Loss Prevention / Liability Concerns']]},
+{form:'Exterior',sec:'Interview Information',h:'Record the interview',intro:'The first Exterior section captures who you spoke with and what they told you about occupancy, renovations and losses.',
+ todo:['Enter the date of the visit and your name.','Enter the person interviewed and the year they bought the home.','Select the occupancy and answer the sale, renovation and prior loss questions from the interview.'],
+ qc:['These answers come from the homeowner, not from photos. Ask every one.','A Yes on renovations or prior losses opens more questions. Finish them before moving on.'],
+ practice:'The homeowner says they live here full time and have had no claims. Complete the section.',
+ qs:[
+ {q:'Date of site visit:',t:'x',a:'12/10/2026',b:'interview'},
+ {q:'Name of Field Inspector:',t:'x',a:'Ryan Knight',b:'interview'},
+ {q:'Person Interviewed:',t:'x',a:'Policy holder',b:'interview'},
+ {q:'Year of Purchase:',t:'x',a:'2023',b:'interview'},
+ {q:'What is the Occupancy?',t:'r',o:['Primary','Seasonal/Secondary','Rented to Others','Vacant','Unknown','Other'],a:'Primary',p:[3701],b:'interview',n:'Order data says Seasonal/Secondary. Enter what the homeowner tells you.',f:'Other text, primary address, who checks on the home and how often, type of rental'},
+ {q:'Are there Occupancy Comments?',t:'r',o:YN,a:'No',b:'interview',f:'Comments'},
+ {q:'Is the home currently for sale?:',t:'r',o:YNU,a:'No',p:[3701,3703],b:'photo',n:'No sign at the street; confirm in the interview.'},
+ {q:'Any Past Renovations completed, or Future Renovations being planned?',t:'r',o:YNU,a:'No',b:'interview',f:'Will renovations start within six months; details of renovations'},
+ {q:'Have there been prior losses:',t:'r',o:YNU,a:'No',b:'interview',f:'How many losses; more than three in five years; date, cause and mitigation for each'}]},
+{form:'Exterior',sec:'Exterior Building Characteristics',h:'Describe the structure and the roof',intro:'This is the longest Exterior section. It covers structure type, age, construction, wall covering, roof covering, roof shape and chimneys.',
+ todo:['Select the structure type and enter the year built.','Check every construction type present and enter a percent for each. The total must reach 100.','Check every wall covering you can see across all elevations.','Check each roof covering and each roof shape, with a percent for each.','Answer the hail, roof concern and chimney questions.'],
+ qc:['Walk all four elevations before choosing construction and wall covering.','Percent fields appear only after you check a type. Totals that do not reach 100 leave the section open.','Any roof concerns identified offers only Yes or Unable to view or determine. With a clear, viewable roof and no concerns, ask your lead how they want it answered.'],
+ practice:'Use the elevation and roof photos to pick the construction type, wall coverings, roof coverings and roof shapes.',
+ qs:[
+ {q:'Structure type:',t:'r',o:['Dwelling (House)','Townhouse/Condominium','Historic Home','Brownstone/City Home','Log','Other'],a:'Dwelling (House)',p:[3701,3704],b:'photo',f:'Other text'},
+ {q:'Year Built:',t:'x',a:'2023',p:[3763,3769],b:'photo',n:'Inspection stickers on the panel and water heaters are dated June 2023. Order data says 1997.'},
+ {q:'Was the risk built in the last three years?:',t:'r',o:YN,a:'No',p:[3763],b:'photo',n:'June 2023 to a December 2026 visit is more than three years.',f:'Confirmed cost of construction, whether it includes architect and design fees, and the amount'},
+ {q:'Is the house on the National or Local Register of Historic Homes?',t:'r',o:YN,a:'No',p:[3701],b:'photo'},
+ {q:'Construction Type:',t:'c',o:['Fire Resistive','Frame','Frame/Veneer','Log','Masonry','Masonry/Veneer','Poured Concrete','Superior','Synthetic Stucco'],a:['Frame/Veneer'],p:ELEV,b:'photo',n:'Frame home with brick veneer on the front. Enter 100%.',f:'Percent of each type checked; total must be 100'},
+ {q:'Exterior Wall Covering:',t:'c',o:['Aluminum/Vinyl Siding','Asbestos Shingles','Brownstone','Cedar Shingle','EIFS','Fieldstone','Glass','Hardiplank/Cement Board','Limestone','Log','Masonry Veneer','Other','Stone','Stucco','True Brick','Wood Shingle','Wood Siding/Clapboard Siding'],a:['Hardiplank/Cement Board','Masonry Veneer'],p:[3704,3705,3707,3711],b:'photo',n:'Board-and-batten siding with brick veneer sections. Confirm the siding material by touch on site.',f:'Other text; broken or damaged asbestos shingles'},
+ {q:'Roof Covering:',t:'c',o:['Asphalt Shingle','Clay Tile','Composition Shingle','Concrete','Concrete Tile','Metal','Reinforced Concrete','Slate','Tile','Wood Shake/Shingle','Could not determine','Other'],a:['Asphalt Shingle','Metal'],p:[3719,3723,3728,3740,3741],b:'photo',n:'Architectural shingles on the main roof, about 90%. Standing seam metal accents, about 10%.',f:'Percent of each material; roof age and year of replacement'},
+ {q:'Roof Configuration:',t:'c',o:['Hip','Gable','Flat','Mansard','Gambrel','Turret','Shed','Other'],a:['Hip','Gable'],p:[3701,3719,3720,3722,3735],b:'photo',n:'Gables face the front with hips behind. Sample split: Gable 60%, Hip 40%.',f:'Percent of each shape; total must be 100'},
+ {q:'Is the risk located in a HAIL susceptible area?',t:'r',o:YN,a:'Yes',b:'sample',n:'Answer by location, not from photos.'},
+ {q:'Any roof concerns identified?',t:'r',o:['Yes','Unable to view or determine'],a:'',p:[3718,3728,3732,3734],b:'photo',n:'No concerns seen: shingles lie flat and sealed. The form has no plain No, so this sample leaves it unselected.',f:'Roof hazards checklist, other text, roof comments'},
+ {q:'Are there chimneys present?',t:'r',o:YN,a:'No',p:[3729,3730,3731,3735],b:'photo',n:'Only plumbing and exhaust vents on the roof.',f:'Chimney condition and chimney concerns checklist'}]},
+{form:'Exterior',sec:'Exterior Issues/Concerns',h:'Check every exterior concern',intro:'One checklist covers everything wrong on the outside of the home. None is a valid answer, but only after you have walked every side.',
+ todo:['Walk each elevation and the driveway, steps and railings.','Check every concern that applies, or None.','Answer whether you have additional exterior comments.'],
+ qc:['Do not check None with any other box.','Each concern you check should have a photo that shows it.'],
+ practice:'Review the five elevation photos and decide which concerns apply.',
+ qs:[
+ {q:'Please check all EXTERIOR concerns which apply:',t:'c',o:['None','Broken or Missing Siding','Broken Windows or Doors','Cracks in Foundation','Cracks in Walls','Damaged Driveway / Walkway','Damaged Steps','Debris on Property','Detached structure concern','Electrical Wires in Trees','Fence in need of repair','Fuel Tank / Oil Tank','Hazardous adjacent property','Missing / Broken Railing','Needs Paint','Open Foundation (Post & Pier)','Other Hazard','Overgrown Ivy / Vines on Home','Trees overhanging roofline','Trees touching roof','Water Damage / Intrusion','Wood Rot'],a:['None'],p:ELEV,b:'photo',f:'Other hazard text'},
+ {q:'Additional Exterior Comments?',t:'r',o:YN,a:'No',b:'sample',f:'Comments'}]},
+{form:'Exterior',sec:'Exterior Special Features',h:'Mark the special features',intro:'Special features affect replacement cost. Mark each one you can see from the outside.',
+ todo:['Look at the front entry, porches and the rear living area.','Mark every feature that applies.'],
+ qc:['Brick Exterior applies when brick is part of the finish, even on one elevation.','A covered rear patio counts as both a covered porch and outdoor living area.'],
+ practice:'Use the front and rear photos to mark the features on this home.',
+ qs:[
+ {q:'Mark all exterior special features which apply:',t:'c',o:['Balconies','Brick Exterior','Conservatory','Copper Gutters','Covered Porches','Exterior Trim & Moldings','Gas Lanterns','Heated Roofing / Roof Melt System','Live Walls','Loggias','Original Historic Elements','Outdoor Fireplace','Outdoor Kitchen','Outdoor Living Area','Pergola','Slate Terraces','Stone Chimney','Stone Exterior','Verandas','Water Features'],a:['Brick Exterior','Covered Porches','Outdoor Living Area'],p:[3701,3704,3707,3708],b:'photo'}]},
+{form:'Exterior',sec:'Other Structures',h:'List the other structures',intro:'Everything on the property that is not the main dwelling goes here, from detached buildings to driveways and pools.',
+ todo:['Walk the whole lot, not just the area around the house.','Check each structure present, or None.','Enter the square footage for each building you check.'],
+ qc:['An attached garage is part of the dwelling. Only a detached garage belongs here.','Driveway/Hardscape counts as an other structure.'],
+ practice:'Decide whether the garage in the photos is attached, then pick the other structures.',
+ qs:[
+ {q:'Select Other Structures:',t:'c',o:['None','Barn','Boat House','Cabana',"Caretaker's House",'Carriage House','Detached Garage','Detached Garage/Guest House','Detached Guest House','Dock','Driveway/Hardscape','Fencing/Walls/Gates','Fountains/Water Features','Gazebo','Hangar','Helicopter Pad','Hot Tub','Ice Rink','Maintenance Building','Pergola/Trellis','Playground','Pole Barn','Pool House','Pool with Decking','Putting Green','Seawall','Sports Court','Stable','Storage Building','Tennis Court','Other'],a:['Driveway/Hardscape'],p:[3704,3705,3706,3708],b:'photo',n:'The garage is attached. Concrete drive with paver border. No pool.',f:'Square footage for each building checked'},
+ {q:'Other Structures Comments:',t:'x',a:'',b:'sample'}]},
+{form:'Exterior',sec:'Sketch',h:'Upload the sketch',intro:'The Exterior form ends by asking for a sketch of the structure.',
+ todo:['Answer whether you have a sketch to upload.','If Yes, upload the sketch file and add comments if the sketch needs explaining.'],
+ qc:['No sketch file exists for this sample home, so the sample answer is No.','When you do upload, check that the file opens before you move on.'],
+ practice:'You measured the home but have not drawn the sketch yet. What do you answer?',pa:'No for now. Return to this question and upload once the sketch is ready, before moving the inspection forward.',
+ qs:[
+ {q:'Do you have a sketch of the structure to upload?:',t:'r',o:YN,a:'No',b:'sample',f:'Sketch upload'},
+ {q:'Sketch Comments:',t:'x',a:'',b:'sample'}]},
+{form:'Interior',sec:'Plumbing',h:'Document plumbing and water heaters',intro:'Plumbing is the largest Interior section. It asks about system age, water heaters, laundry, pipe materials and sump pumps.',
+ todo:['Select the plumbing system age.','Find every water heater. Photograph the full unit and the data label.','Record where the water heaters and the laundry are.','Check washing machine hoses and the supply lines under sinks.','Look for polybutylene, cast iron and uninsulated attic pipes.','Find any sump pumps and answer the concern questions.'],
+ qc:['The form asks for an upload of the water heater and its data label. Take both shots.','Braided steel supply lines are not rubber hoses.','If you cannot reach the washer hoses, answer Not able to confirm and photograph the machine.'],
+ practice:'Use the basement and under-sink photos to answer the water heater, pipe material and sump pump questions.',
+ qs:[
+ {q:'Plumbing System Age:',t:'r',o:AGE,a:'Original',p:[3759,3782,3784],b:'photo',n:'New construction with PEX supply.',f:'Permit or invoice upload; year of update'},
+ {q:'Were you able to observe the Water Heater(s)?:',t:'r',o:['Yes','No','Inaccessible'],a:'Yes',p:[3767,3768],b:'photo',n:'Two electric tank units. Year of manufacture follow-up: Less than 5 Years.',f:'Year of manufacture range; upload photo of unit and data label'},
+ {q:'Were you able to confirm the Manufacturing Year of the Water Heater(s)?:',t:'r',o:YN,a:'Yes',p:[3769,3770,3771,3772],b:'photo',n:'Data labels are readable and the inspection tags are dated June 2023. Enter 2023.',f:'Year of oldest water heater manufacture'},
+ {q:'What is the location of the Water Heater(s):',t:'c',o:LOC,a:['Unfinished Basement'],p:[3757,3767],b:'photo',f:'Other location'},
+ {q:'Location of Oldest Water Heater:',t:'c',o:LOC,a:['Unfinished Basement'],p:[3757,3767],b:'photo',f:'Other location'},
+ {q:'Location of Laundry Room(s):',t:'c',o:['Garage','Unfinished Basement','Finished Basement','1st Floor Living Area','2nd Floor Living Area','3rd Floor Living Area','Attic','No Laundry','Other'],a:['1st Floor Living Area'],p:[3749],b:'sample',n:'No photo shows the washer. Photo 3749 may be the laundry room.',f:'Drain or drain pan under the washer on that floor'},
+ {q:'Does the washing machine(s) have rubber washing machine hoses:',t:'r',o:['Yes','No','Not able to confirm'],a:'Not able to confirm',b:'sample',n:'No photo of the hoses in this set.',f:'Upload photo of the hoses, or of the machine when hoses are inaccessible'},
+ {q:'Rubber hoses located in any other locations:',t:'r',o:['Yes','No','Unable to confirm'],a:'No',p:[3781,3782,3783,3784],b:'photo',n:'Braided supply lines under both sinks.',f:'Where the rubber supply lines are located'},
+ {q:'Are there uninsulated pipes in the attic:',t:'r',o:YNU,a:'Unknown',b:'sample',n:'No attic photo in this set.'},
+ {q:'Is there evidence of polybutylene pipes?',t:'r',o:YN,a:'No',p:[3759,3782],b:'photo',n:'Red and blue PEX with PVC drains.'},
+ {q:'Is there evidence of cast iron pipes?',t:'r',o:YN,a:'No',p:[3759,3766,3784],b:'photo'},
+ {q:'Are there any sump pumps:',t:'r',o:['Yes','No','Unable to determine'],a:'Yes',p:[3764,3766,3767],b:'photo',n:'Basin lids in the basement floor and Sump Pump on the panel directory.',f:'How many; location; battery backup on all pumps'},
+ {q:'Any plumbing/water related concerns?',t:'r',o:YN,a:'No',p:[3757,3758,3759,3768],b:'photo',f:'Concerns checklist'},
+ {q:'Any Plumbing-Related comments to add?',t:'r',o:YN,a:'No',b:'sample',f:'Plumbing comments'}]},
+{form:'Interior',sec:'HVAC',h:'Record heating and cooling',intro:'HVAC asks for system age, system type, fireplaces and concerns.',
+ todo:['Photograph each outdoor unit and its data label.','Photograph each indoor air handler or furnace and its label.','Select the system age and every system type present.','Count wood burning and pellet fireplaces.'],
+ qc:['Serial numbers on the data label date the equipment. Capture them sharply.','Count only wood burning or pellet fireplaces in the fireplace field.'],
+ practice:'Two outdoor heat pumps and two indoor air handlers are shown. Select the system age and type.',
+ qs:[
+ {q:'Heating and Cooling System Age:',t:'r',o:AGE,a:'Original',p:[3713,3715,3776,3778],b:'photo',f:'Invoice or serial number upload; year of update'},
+ {q:'Heating and Cooling System:',t:'c',o:['Forced Air (vented system hot/cold) - electric, gas, furnace','Radiators, Steam (may be in historic homes)','Radiant Heat Flooring','Geothermal','Commercial Grade Chiller System','Solar','PTAC Unit - Built-in system','Wood Burning Stove','Buried Oil Tank','Space Heater','Other'],a:['Forced Air (vented system hot/cold) - electric, gas, furnace'],p:[3711,3712,3714,3774,3775,3777],b:'photo',n:'Two split heat pump systems with ducted air handlers.',f:'Other text'},
+ {q:'# of Wood Burning/Pellet Fireplaces:',t:'x',a:'0',p:[3743],b:'sample',n:'A stone fireplace shows at the edge of 3743 and there is no chimney on the roof. Confirm the fuel on site.'},
+ {q:'Any heating and cooling (HVAC) specific concerns?',t:'r',o:YN,a:'No',p:[3774,3775,3777],b:'photo',f:'Concerns checklist'},
+ {q:'Any HVAC related comments to add:',t:'r',o:YN,a:'No',b:'sample',f:'Heating/cooling comments'}]},
+{form:'Interior',sec:'Electrical',h:'Inspect the electrical system',intro:'Electrical covers system age, special systems, lightning and surge protection, and panel concerns.',
+ todo:['Photograph each panel closed, then open with the breakers and label visible.','Select the system age and check each special system in the home.','Answer lightning suppression and surge protection.','Check the panel brand and wiring against the concerns list.'],
+ qc:['Panel brand matters: Federal Pacific, Zinsco, Challenger, GTE Sylvania and Pushmatic panels are listed concerns.','Ceiling speakers count as Built-in Speakers.'],
+ practice:'Use the panel photos and the ceiling photos to complete the section.',
+ qs:[
+ {q:'Electrical system age:',t:'r',o:AGE,a:'Original',p:[3760,3762,3763],b:'photo',n:'Inspection sticker inside the panel door is dated 2023.',f:'Permit or invoice upload; year of update'},
+ {q:'Check off all applicable systems:',t:'c',o:['Built-in Speakers','Home Theater System','Low Voltage Lighting System','SmartHome System','Solar Electric','Other'],a:['Built-in Speakers'],p:[3743,3744,3745],b:'photo',f:'Other unique electrical components'},
+ {q:'Does the home have a lightning suppression system?',t:'r',o:YNU,a:'No',p:[3719,3729,3731],b:'photo',n:'No rods or cable on the roof.'},
+ {q:'Does the home have surge protection?',t:'r',o:YNU,a:'Unknown',p:[3762,3763],b:'sample',n:'Not visible in these photos. Check at the panel on site.'},
+ {q:'Any Electrical concerns:',t:'r',o:YN,a:'No',p:[3761,3762,3763],b:'photo',n:'Modern breaker panels, no exposed wiring.',f:'Concerns checklist of panel and wiring types'},
+ {q:'Any Electrical comments to add:',t:'r',o:YN,a:'No',b:'sample',f:'Electrical comments'}]},
+{form:'Interior',sec:'Alarm Systems',h:'Verify the alarm systems',intro:'Alarm answers drive premium credits, so each one needs evidence. Central station answers open a request for the alarm certificate.',
+ todo:['Find the alarm keypad or panel and ask who monitors it.','Look at the ceiling in each room for smoke and heat detectors and sprinkler heads.','Ask about low temperature monitoring and water leak detection, and photograph any device.','Select the fire and burglar alarm types and components.'],
+ qc:['Central Station - Verified needs a certificate or monitoring company name.','Do not credit an alarm you could not see or confirm.'],
+ practice:'The ceiling photos show detectors but no alarm panel was photographed. Choose the fire alarm type and components.',
+ qs:[
+ {q:'Fire Alarm Type:',t:'r',o:['None','Central Station - Verified','Central Station - Unverified','Ring, SimpliSafe, App, Self-installed','Local Sounding Only - Battery or Hardwired','Temporary Alarms - COC'],a:'Local Sounding Only - Battery or Hardwired',p:[3747,3748,3752],b:'sample',n:'Detectors are visible, but no panel or certificate was photographed.',f:'Upload photo of alarm certificate; monitoring company name'},
+ {q:'Fire Alarm Components:',t:'r',o:['None','Smoke Detectors Only','Combination Smoke Detectors and Heat Sensors','Missing components, but overall acceptable','Inadequate Detection; missing in many areas'],a:'Smoke Detectors Only',p:[3747,3748,3752],b:'sample'},
+ {q:'Fire Sprinkler System Present:',t:'r',o:YN,a:'No',p:R(3743,3756),b:'photo',n:'No sprinkler heads in any room.',f:'Full or partial protection; water flow alarm; monitored'},
+ {q:'Is there a low-temp monitoring system installed?',t:'r',o:YNU,a:'Unknown',b:'sample',n:'No photo. Ask the homeowner.',f:'Upload photo of low temp system'},
+ {q:'Burglar Alarm Type:',t:'r',o:['None','Central Station - Verified','Central Station - Unverified','Ring, SimpliSafe, App, Self-installed','Local Sounding Only - Battery or Hardwired'],a:'None',b:'sample',n:'No alarm panel or sensors photographed.',f:'Upload photo of alarm certificate; monitoring company name'},
+ {q:'Burglar Alarm Components:',t:'c',o:['None','Door/Window Contacts','Motion Detection','Glass Break Sensors','Wired Screens'],a:['None'],b:'sample'},
+ {q:'Water Leak Detection System:',t:'r',o:['None','Whole House Water Flow System - with monitored alarm','Whole House Water Flow System - without monitored alarm','Full Water Sensor System - with monitored alarm','Partial Water Sensors - with monitored alarm','Water Sensors - local alarm sound, no notifications'],a:'None',p:[3767,3759],b:'sample',n:'No shutoff device on the main in the basement photos.',f:'Signal continuity on the alarm system'},
+ {q:'Any additional alarm comments or concerns?',t:'r',o:YN,a:'No',b:'sample',f:'Comments'}]},
+{form:'Interior',sec:'Domestic Employees',h:'Ask about domestic employees',intro:'One interview question. A Yes opens questions about housekeepers, property managers, nannies and other staff.',
+ todo:['Ask whether anyone is employed at the home.','If Yes, record each role, full-time or part-time, and whether they live in.'],
+ qc:['This is an interview answer. Do not guess from what you see.'],
+ practice:'A landscaping crew visits weekly. Is that a domestic employee?',pa:'Answer Yes and record Landscaping Service under Additional Employees.',
+ qs:[{q:'Are there domestic employees?',t:'r',o:YNU,a:'No',b:'interview',f:'Housekeeper, property manager and nanny details; additional employees; access when owners are away'}]},
+{form:'Interior',sec:'Account Rounding Opportunities',h:'Note additional coverage potential',intro:'The Interior form closes by asking whether you saw collections or valuables that may need their own coverage.',
+ todo:['Think back over the rooms: art, jewelry, wine, collector vehicles, watercraft.','Answer Yes only for items you saw or the homeowner described.'],
+ qc:['A Yes opens a checklist of coverage types and a question about outdoor sculptures.'],
+ practice:'Nothing of note was seen in the interior photos. Complete the section.',
+ qs:[
+ {q:'Is there additional coverage potential?',t:'r',o:YN,a:'No',p:[3743,3745,3753],b:'sample',f:'Coverage types checklist; outdoor sculptures'},
+ {q:'Any additional account rounding comments?',t:'r',o:YN,a:'No',b:'sample',f:'Comments'}]},
+{form:'Wildfire Supplement',sec:'Subjectivities/Terms',h:'Answer the wildfire terms',intro:'Nine yes or no questions about the roof, vents, gutters and fuels close to the home. Several open a photo upload.',
+ todo:['Check the roof for barrel tile, wildfire sprinklers and gutter guards.','Find every vent and note the type.','Look at trees, mulch, attached wood structures and firewood near the home.','Consider the road in: any bridge that would stop a fire engine.'],
+ qc:['A Yes on vents, gutter guards or sprinklers asks for a photo upload.','A covered porch built with timber is an attached wood structure.'],
+ practice:'Use the roof and elevation photos to answer the roof, vent and attached structure questions.',
+ qs:[
+ {q:'Is there an s-shaped/barrel tile roof present?',t:'r',o:YN,a:'No',p:[3723,3728],b:'photo',f:'Bird stop closure; upload photo of bird stops'},
+ {q:'Are there Exterior Wildfire Sprinklers?',t:'r',o:YN,a:'No',p:[3719,3721,3735],b:'photo',f:'Permanent or portable spray system, with photos'},
+ {q:'Are there Gutter Guards?',t:'r',o:YN,a:'No',p:[3718,3734,3741],b:'sample',n:'Open gutters in 3718 and 3741. Check 3734 closely on site.',f:'Upload photo of gutter guards'},
+ {q:'Are there vents?',t:'r',o:YN,a:'Yes',p:[3729,3731,3739],b:'photo',n:'Roof vents present. Vent type follow-up: Traditional.',f:'Upload photo of vents; vent type; brand if ember resistant'},
+ {q:"Are mature trees, limbed up 6' to 10' and free of ladder/fine fuels underneath of them?",t:'r',o:YN,a:'Yes',p:[3708,3720,3725],b:'sample'},
+ {q:'Is there any bark mulch within 5 feet of any structure?',t:'r',o:YN,a:'No',p:[3704,3705,3739,3741],b:'sample',n:'Beds at the foundation look like stone. Confirm the ground cover on site.'},
+ {q:'Any attached wood structures?',t:'r',o:YN,a:'Yes',p:[3707,3708],b:'photo',n:'Rear covered porch with exposed timber framing.',f:'Name the structures; treated with fire retardant'},
+ {q:'Firewood located within 30 feet from any structures?',t:'r',o:YN,a:'No',p:[3706,3708,3710],b:'photo'},
+ {q:'Are there any bridges along the road leading to the structure that would prevent emergency access?:',t:'r',o:YN,a:'No',b:'sample',n:'No photo of the road approach.'}]},
+{form:'Wildfire Supplement',sec:'Area Fuels and Topography',h:'Rate the fuels and the slope',intro:'This section describes the land around the home: slope, the first 30 feet, and the fuels out to 100 feet.',
+ todo:['Judge the overall slope from the street and from the rear.','Assess the first 30 feet on every side.','Identify the main fuel types between 5 and 100 feet.','Answer the tree questions, then write the summary.'],
+ qc:['Stand back far enough to get the home and the tree line in one frame.','The written description is required. Name the fuels, the distance and any mitigation.'],
+ practice:'The home sits on mowed lawn with a tree line beyond. Rate the slope and fuels from the photos.',
+ qs:[
+ {q:'What is the overall slope in the area?',t:'r',o:['Very Slight 5%','Slight 5-20%','Moderate 21- 30%','Steep 31- 40%','Extreme >40%'],a:'Slight 5-20%',p:[3708,3709,3710],b:'photo',n:'The lot falls away to a walkout at the rear.'},
+ {q:"Is the immediate area within 30' of the structure well maintained with irrigated, fire resistive landscaping and free of hazardous vegetation?",t:'r',o:YN,a:'Yes',p:ELEV,b:'photo'},
+ {q:"Is there any non fire resistive ground cover(pine straw,etc) or woody/bark mulch within 5' of any structure?",t:'r',o:YN,a:'No',p:[3704,3705,3741],b:'sample'},
+ {q:"What are the main fuel types within 5' to 100' feet of the structure?",t:'c',o:['Light (grasses, weeds, etc.)','Medium (small bushes, scrub, trees, etc.)','Heavy (dense hazardous fuels, thick forested areas, etc.)','None'],a:['Light (grasses, weeds, etc.)'],p:[3708,3720,3725,3736],b:'photo',n:'Mowed grass around the home. The dense tree line sits beyond the lawn.',f:'Acceptable defensible space; describe fuels'},
+ {q:'Are there any trees overhanging any structures?',t:'r',o:YN,a:'No',p:[3720,3724,3729],b:'photo',f:'Which structures; upload photo'},
+ {q:'If forested area, are the trees healthy, well-spaced out and uncrowded?:',t:'r',o:YNA,a:'Yes',p:[3720,3725],b:'sample'},
+ {q:"Are mature trees, limbed up 6' to 10' and free of ladder/fine fuels underneath of them?:",t:'r',o:YNA,a:'Yes',p:[3720,3725],b:'sample'},
+ {q:"If forested area, are the trees within 30' to 100' from the structure have good canopy spacing of 30' or more?:",t:'r',o:YNA,a:'N/A',p:[3720,3725],b:'sample',n:'The tree line starts beyond the maintained lawn.'},
+ {q:'Describe overall area, fuels, existing mitigation in place and/or other hazards:',t:'x',a:'Mowed lawn on all sides. Tree line beyond the lawn. No trees over the roof.',b:'sample'}]},
+{form:'Wildfire Supplement',sec:'Other Structures',h:'Record detached structures for wildfire',intro:'Each detached structure you check opens a row asking for roof material, siding material, distance to the main structure and distance to fuels.',
+ todo:['Check each detached structure on the property.','For each, mark roof and siding as fire resistive or not, and enter the two distances in feet.'],
+ qc:['Keep this consistent with Other Structures on the Exterior form.','If there are no detached structures, leave every box unchecked.'],
+ practice:'This home has an attached garage and no outbuildings. What do you check?',pa:'Nothing. The table stays empty.',
+ qs:[{q:'Other Structures:',t:'c',o:['Barn','Cabana',"Caretaker's House",'Carriage House','Detached Garage','Detached Guest House','Gazebo','Hangar','Maintenance Building','Pole Barn','Pool House','Storage Building','Other'],a:[],p:[3706,3708,3710],b:'photo',n:'No detached structures.',f:'Per structure: roof material, siding material, distance to main structure, distance to fuels'}]},
+{form:'Wildfire Supplement',sec:'Other Relevant Wildfire Info',h:'Finish the wildfire details',intro:'The last wildfire section covers debris, windows, skylights, eaves, open foundations and combustible outbuildings.',
+ todo:['Check the roof and gutters for debris.','Look at a window edge to count panes.','Look under the eaves and under any deck or porch.'],
+ qc:['Enclosed soffits mean eaves are not open or exposed.','A Yes on open foundation or deck asks whether combustibles are stored underneath.'],
+ practice:'Use the eave photo and the roof overviews to answer eaves, skylights and debris.',
+ qs:[
+ {q:'Debris on Roof, Skylights, or Inside Gutters:',t:'r',o:YN,a:'No',p:[3718,3721,3732],b:'photo'},
+ {q:'Window Type:',t:'r',o:['Single Pane Non-Tempered Glass','Single Pane Tempered Glass','Double Pane'],a:'Double Pane',p:[3746,3755,3756],b:'sample',n:'No close-up of a pane edge in this set. Confirm on site.'},
+ {q:'Skylights:',t:'r',o:['None','Single Pane Tempered Glass','Double Pane','Acrylic/Plastic'],a:'None',p:[3719,3729,3735],b:'photo'},
+ {q:'Open/Exposed Eaves:',t:'r',o:YN,a:'No',p:[3739],b:'photo',n:'Soffits are enclosed.'},
+ {q:'Open Foundation/Deck (Pier & Post):',t:'r',o:YN,a:'No',p:[3708,3709],b:'sample',n:'Confirm the underside of the rear porch on site.',f:'Any combustibles stored underneath'},
+ {q:'Combustible Detached Structures:',t:'r',o:YN,a:'No',p:[3708,3710],b:'photo'},
+ {q:'Please add any additional comments:',t:'x',a:'',b:'sample'}]},
+{form:'Loss Prevention / Liability Concerns',sec:'Fire Protection',h:'Confirm fire protection',intro:'Two questions about the public fire response: the nearest station and the nearest hydrant.',
+ todo:['Look up the distance to the responding fire station.','Look for a public hydrant within 1,000 feet of the home.'],
+ qc:['Neither answer comes from the home photos. Use a map and the drive in.','Photograph the hydrant when there is one.'],
+ practice:'The nearest station is 3 miles away and you saw no hydrant on the road. Complete the section.',
+ qs:[
+ {q:'Distance to Fire Station:',t:'r',o:['Less than 5 miles','More than 5 miles','More than 10 miles'],a:'Less than 5 miles',b:'sample'},
+ {q:'Is there a public hydrant within 1,000ft:',t:'r',o:YN,a:'No',b:'sample'}]},
+{form:'Loss Prevention / Liability Concerns',sec:'Credits',h:'Confirm each credit with a photo',intro:'Every credit you check opens a photo evidence upload. Check only what you can prove.',
+ todo:['Review the credits on the order under Extra Info.','Check each credit you confirmed on site, or None.','Upload the evidence photo the form asks for under each credit.'],
+ qc:['A transfer switch is evidence of a backup generator. Photograph the generator as well.','Keep these consistent with your Alarm Systems answers on the Interior form.'],
+ practice:'A Generac transfer switch sits beside the electrical panels. Which credit does it support, and what else do you need?',pa:'Backup Generator. Photograph the generator itself for the evidence upload.',
+ qs:[{q:'Confirmed Credits:',t:'c',o:['None','Central Station Fire Alarm','Central Station Burglar Alarm','Central Station Alarm 24 Hour Signal Continuity','Residential Sprinkler System','Sprinkler System Water Flow Alarm','Water Leak Detection System','Whole House Water Leak Detection - Monitored','Full-Time, Live-In Caretaker','Gas Leak Detection','Low Temperature Monitoring Device','Backup Generator','Lightning Protection','External Perimeter Gate','Guard Gated Community','Gated Community Patrol Service','Full Storm Shutter Protection','Seismic Shut Off Valve - Earthquake areas','Home Safe','LEED Certified Home','24/7 Hour Doorman','Key Access or Manned Elevator','Surveillance Cameras - Common Areas/Lobby','3rd Party Monitored External Perimeter Security'],a:['Backup Generator'],p:[3760,3761],b:'photo',n:'Order data lists every credit as False. The transfer switch shows a generator is installed.',f:'Photo evidence upload for each credit; caretaker name; Knox box at the gate; gated community name'}]},
+{form:'Loss Prevention / Liability Concerns',sec:'Conditions which may require Underwriter Action',h:'Flag conditions for the underwriter',intro:'Ten questions about exposures the underwriter must know about: construction, business use, animals, pools, solar and battery storage.',
+ todo:['Look for active construction.','Ask about business use, livestock, horses, dogs and other animals.','Check the yard for a pool and the roof for solar panels.','Look near the electrical panels for battery storage.'],
+ qc:['An unfinished basement is not active construction unless work is under way.','A Yes on pool asks about fencing, a diving board and a slide.'],
+ practice:'Use the rear yard, roof and electrical photos to answer pool, solar and battery storage.',
+ qs:[
+ {q:'Any major construction currently occurring on site?',t:'r',o:YN,a:'No',p:[3757,3758,3759],b:'photo',n:'Basement is unfinished, with no work in progress.'},
+ {q:'Is there any business being run at the residence?',t:'r',o:YN,a:'No',b:'interview',f:'Type of business; employees on premises'},
+ {q:'Any livestock and/or farming on the property?',t:'r',o:YN,a:'No',p:[3708],b:'photo',f:'Barn on the property; comments'},
+ {q:'Any equestrian business/commercial use, ie training, rentals, shows, competitions?',t:'r',o:YN,a:'No',p:[3708],b:'photo',f:'Comments'},
+ {q:'Are there dogs on the property?',t:'r',o:YN,a:'No',b:'interview',f:'Does the dog appear to be vicious'},
+ {q:'Are there any nondomestic animals on property?:',t:'r',o:YN,a:'No',b:'interview'},
+ {q:'Is there a Swimming Pool?',t:'r',o:YN,a:'No',p:[3707,3708,3709,3710],b:'photo',f:'Pool or yard fenced; diving board; slide'},
+ {q:'Are there solar panels on the dwelling or on the property?:',t:'r',o:YN,a:'No',p:[3719,3721,3729,3735],b:'photo'},
+ {q:'Is there a Tesla Powerwall or other large lithium-ion battery storage at the property?:',t:'r',o:YNU,a:'No',p:[3760,3761],b:'photo',f:'Location of the battery; distance to salt water and the coast'},
+ {q:'Are there any additional comments or concerns?',t:'r',o:YN,a:'No',b:'sample',f:'Additional comments'}]},
+{form:'Loss Prevention / Liability Concerns',sec:'Natural Hazards',h:'Select the natural hazards',intro:'The final question lists the hazards that apply to the location. Each one you check opens its own set of follow-up questions.',
+ todo:['Check each hazard that applies to this location, or None.','Complete the follow-up questions under each hazard.'],
+ qc:['Answer by location. Check the wildfire rating in the order data.','Keep Hail consistent with the hail question on the Exterior form.'],
+ practice:'The Exterior form says the home is in a hail area and winters bring hard freezes. Which hazards do you check?',
+ qs:[{q:'Potential Hazards:',t:'c',o:['None','Wildfire','Landslide','Earthquake','Hail','Hurricane/ Coastal Windstorm','Flood','Freezing Temperatures'],a:['Hail','Freezing Temperatures'],b:'sample',n:'Sample answer. Choose by the real location of the risk.',f:'Wildfire: state and vulnerability. Landslide, earthquake, hurricane and flood each ask location questions. Freezing: monitored low temp alarms'}]},
+{form:'Finish',sec:'Attach files, save and move forward',h:'Attach photos and send it forward',intro:'With all four forms answered, attach the photos, clear the open items and move the inspection forward.',
+ todo:['Open Attach Files and add the inspection photos and any documents.','Open each form and check the warning count on every section header. Each count is a required question still open.','Add a recommendation with the Recommendation button where you found a hazard, then use Review Recs.','Click Save. The forms also auto-save while you work.','Use Move Forward when every form is complete.'],
+ qc:['Do not move forward with open warning counts.','Add Note is for anything the underwriter should know that no question covers.'],
+ practice:'The Plumbing header still shows a warning count of 2. What do you do before Move Forward?',pa:'Open Plumbing, find the two unanswered required questions, answer them and save.',
+ info:[['Attach Files','Photos and documents for the inspection'],['Warning counts','Required questions still open in a section'],['Recommendation','Add one for each hazard found'],['Save','Manual save; forms also auto-save'],['Move Forward','Sends the completed inspection on']]}
+];
+const PIN=[[5.3,27.6],[5.3,55],[39.2,23.9],[35.8,22.5],[35.8,24.9],[35.8,32.2],[45.4,40.8],[41.3,67.9],[35.8,28.9],[35.8,29],[35.8,28.9],[35.8,30.2],[41.3,78.2],[41.3,93.1],[41.3,28.9],[35.8,33.9],[35.8,30.2],[41.3,37.7],[35.8,28.9],[45,93],[41.3,29],[50.5,91.2],[19.4,75.1]];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='lc360-calibration-done';let cur=0,tab='guide',done=new Set(),ans={},checked=false,lbList=[],lbAt=0;
+try{done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+const BASIS={photo:'From photo',interview:'From interview',sample:'Sample answer'};
+const stepPhotos=s=>{const o=[];(s.qs||[]).forEach(q=>(q.p||[]).forEach(p=>{if(!o.includes(p))o.push(p)}));return o};
+const same=(q,v)=>q.t==='c'?(v||[]).slice().sort().join('|')===q.a.slice().sort().join('|'):(v||'')===q.a;
+function rail(){
+  let g='',h='',o='';
+  S.forEach((s,i)=>{if(s.form!==g){g=s.form;h+=`<li class="grp">${esc(g)}</li>`}
+    h+=`<li><button data-i="${i}" class="${done.has(i)?'done':''}" ${i===cur?'aria-current="true"':''}><span class="n">${i+1}</span><span>${esc(s.sec)}</span></button></li>`;
+    o+=`<option value="${i}" ${i===cur?'selected':''}>${i+1}. ${esc(s.form==='Start'||s.form==='Finish'||s.form===s.sec?s.sec:s.form+': '+s.sec)}</option>`});
+  $('steps').innerHTML=h;$('stepPick').innerHTML=o;
+  const pct=Math.round(done.size/S.length*100);
+  $('progStep').textContent=`Step ${cur+1} of ${S.length}`;$('progPct').textContent=pct+'%';$('progBar').style.width=pct+'%';
+}
+function qHtml(q,i){
+  const prac=tab==='practice',v=prac?ans[i]:q.a,show=!prac||checked;let body;
+  if(q.t==='x')body=`<input class="txt" id="q${i}" type="text" value="${esc(prac?(ans[i]||''):q.a)}" ${prac?'':'readonly'} aria-label="${esc(q.q)}">`+(prac&&checked&&q.a?`<span class="meta" style="grid-column:auto">Sample entry: ${esc(q.a)}</span>`:'');
+  else body='<div class="opts">'+q.o.map((o,k)=>{const on=q.t==='c'?(v||[]).includes(o):v===o,right=q.t==='c'?q.a.includes(o):q.a===o;
+    return `<label class="opt ${on?'on':''} ${prac&&checked&&right&&!on?'miss':''}"><input id="q${i}o${k}" type="${q.t==='c'?'checkbox':'radio'}" name="q${i}" value="${esc(o)}" ${on?'checked':''} ${prac&&!checked?'':'disabled'}>${esc(o)}</label>`}).join('')+'</div>';
+  let cls='';if(prac&&checked&&q.t!=='x')cls=same(q,ans[i])?'ok':'no';
+  let meta='';
+  if(show){meta=`<span class="tag ${q.b}">${BASIS[q.b]}</span>`;
+    if(q.t!=='x'&&(q.t==='c'?!q.a.length:!q.a))meta+='<span>Nothing selected in the sample.</span>';
+    if(q.n)meta+=`<span>${esc(q.n)}</span>`;}
+  if(q.p&&q.p.length)meta+=`<button data-ph="${q.p.join(',')}">View ${q.p.length} photo${q.p.length>1?'s':''}</button>`;
+  if(show&&q.f)meta+=`<span>Can open: ${esc(q.f)}.</span>`;
+  return `<div class="q ${cls}"><div class="lab">${esc(q.q)}</div><div>${body}</div><div class="meta">${meta}</div></div>`;
+}
+function render(){
+  const s=S[cur],prac=tab==='practice';rail();
+  let f=`<div class="bar2"><span>${esc(s.form)}${s.form===s.sec?'':' / '+esc(s.sec)}</span><span>${s.qs?(prac?'Practice: answer from the photos':'Sample answers for the Knight home'):'What this screen holds'}</span></div>`;
+  if(s.qs){f+=s.qs.map(qHtml).join('');
+    if(prac){const gr=s.qs.filter(q=>q.t!=='x'),ok=gr.filter(q=>same(q,ans[s.qs.indexOf(q)])).length;
+      f+=`<div class="tools"><button class="btn pri" id="chk">${checked?'Try again':'Check my answers'}</button>`+(checked?`<span class="score">${ok} of ${gr.length} match the sample</span>`:'<span>Open the photos, choose your answers, then check them.</span>')+'</div>';}
+  }else f+='<dl class="info">'+s.info.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
+  $('form').innerHTML=f;
+  const n=String(cur).padStart(2,'0');
+  $('shot').innerHTML=`<div class="bar2"><span>LC360 screen</span><span>${esc(s.sec)}</span></div><div class="wrap"><img src="shots/s${n}.jpg" alt="LC360 screen for ${esc(s.sec)}"><i class="pin" style="left:${PIN[cur][0]}%;top:${PIN[cur][1]}%"></i></div><figcaption>The marker shows where this step starts on the real LC360 screen. Captured blank from the test inspection. Click the screen to enlarge it.</figcaption>`;
+  const ph=stepPhotos(s);
+  let g=`<div class="eyebrow">${esc(s.form)}</div><h2>${esc(s.h)}</h2><p class="intro">${esc(s.intro)}</p>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="guide" aria-selected="${!prac}">Guide</button><button role="tab" data-tab="practice" aria-selected="${prac}">Practice</button></div><div class="stack">`;
+  if(!prac)g+=`<div class="card box"><h3>What To Do</h3><ol>${s.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div><div class="card box"><h3>Quality Check</h3><ul>${s.qc.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  else g+=`<div class="card box prac"><h3>Practice Prompt</h3><p style="margin:0 0 10px">${esc(s.practice)}</p>`+(s.pa?`<details><summary class="btn pri" style="display:inline-block">Reveal Practice Answer</summary><p style="margin:10px 0 0">${esc(s.pa)}</p></details>`:'<p style="margin:0;color:var(--muted)">Answer in the form panel, then press Check my answers.</p>')+'</div>';
+  if(ph.length)g+=`<div class="card box"><h3>Photos for this section</h3><div class="thumbs">${ph.map(p=>`<button data-ph="${ph.join(',')}" data-at="${p}" aria-label="Open photo ${p}"><img loading="lazy" src="photos/${p}.jpg" alt="Home photo ${p}"><span>${p}</span></button>`).join('')}</div></div>`;
+  g+=`<div class="nav"><button class="btn" id="prev" ${cur?'':'disabled'}>Previous</button><button class="btn" id="mark">${done.has(cur)?'Completed':'Mark Step Complete'}</button><button class="btn pri" id="next" ${cur<S.length-1?'':'disabled'}>Next Step</button></div></div>`;
+  $('guide').innerHTML=g;
+}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));ans={};checked=false;render();$('formCol').scrollTop=0;$('guide').scrollTop=0}
+function openLb(list,at){lbList=list;lbAt=Math.max(0,list.indexOf(at));showLb();$('lb').classList.add('open');$('lbClose').focus()}
+function showLb(){const p=lbList[lbAt],sc=typeof p==='string';$('lbImg').src=sc?p:`photos/${p}.jpg`;$('lbImg').alt=sc?'LC360 screen':'Home photo '+p;$('lbCap').textContent=sc?'LC360 screen':`Photo ${p} (${lbAt+1} of ${lbList.length})`}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined)return go(+b.dataset.i);
+  if(b.dataset.tab){tab=b.dataset.tab;ans={};checked=false;return render()}
+  if(b.dataset.ph){const l=b.dataset.ph.split(',').map(Number);return openLb(l,+(b.dataset.at||l[0]))}
+  if(b.id==='prev')return go(cur-1);
+  if(b.id==='next')return go(cur+1);
+  if(b.id==='mark'){done.has(cur)?done.delete(cur):done.add(cur);save();return render()}
+  if(b.id==='chk'){if(checked){ans={};checked=false}else checked=true;return render()}
+  if(b.id==='lbClose')return $('lb').classList.remove('open');
+  if(b.id==='lbPrev'){lbAt=(lbAt-1+lbList.length)%lbList.length;return showLb()}
+  if(b.id==='lbNext'){lbAt=(lbAt+1)%lbList.length;return showLb()}
+});
+$('form').addEventListener('change',e=>{
+  const t=e.target,m=/^q(\d+)/.exec(t.id||'');if(!m||tab!=='practice'||checked)return;const i=+m[1],q=S[cur].qs[i];
+  if(q.t==='x')ans[i]=t.value;else if(q.t==='r')ans[i]=t.value;else{const a=new Set(ans[i]||[]);t.checked?a.add(t.value):a.delete(t.value);ans[i]=[...a]}
+  if(q.t!=='x')t.closest('.opts').querySelectorAll('.opt').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));
+});
+$('shot').addEventListener('click',e=>{if(e.target.closest('.wrap'))openLb(['shots/s'+String(cur).padStart(2,'0')+'.jpg'],0)});
+$('stepPick').addEventListener('change',e=>go(+e.target.value));
+$('lb').addEventListener('click',e=>{if(e.target.id==='lb')$('lb').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('open'))return;if(e.key==='Escape')$('lb').classList.remove('open');if(e.key==='ArrowLeft')$('lbPrev').click();if(e.key==='ArrowRight')$('lbNext').click()});
+render();
+</script>
+</body>
+</html>
